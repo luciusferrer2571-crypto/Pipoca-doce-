@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Vendas & Fiado</title>
+
+  <style>
+
+    :root{--p:#1e3a8a;--bg:#f1f5f9;--card:#fff;--t:#1e293b;--m:#64748b;--ok:#16a34a;--err:#dc2626;--warn:#d97706;--b:#e2e8f0}
+
+    *{box-sizing:border-box;font-family:sans-serif}
+
+    body{margin:0;background:var(--bg);color:var(--t);padding-bottom:76px}
+
+    header{background:var(--p);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:9}
+
+    header h1{margin:0;font-size:1.1rem}
+
+    main{max-width:800px;margin:0 auto;padding:14px}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+
+    .card{background:var(--card);padding:12px;border-radius:10px;border:1px solid var(--b)}
+
+    .card small{color:var(--m);display:block;font-size:.78rem}
+
+    .card strong{font-size:1.1rem;display:block;margin-top:4px}
+
+    .box{background:var(--card);padding:14px;border-radius:10px;border:1px solid var(--b);margin-bottom:14px}
+
+    .box h2{margin:0 0 10px;font-size:1rem;border-bottom:1px solid var(--b);padding-bottom:6px}
+
+    label{display:block;font-size:.82rem;font-weight:700;color:var(--m);margin-bottom:4px}
+
+    input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px;font-size:.95rem;background:#fff}
+
+    textarea{min-height:60px;resize:vertical}
+
+    .row{display:flex;gap:8px}.row>div{flex:1}
+
+    button{width:100%;padding:10px 12px;border:0;border-radius:8px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}
+
+    .g{background:var(--ok)}.gy{background:#64748b}
+
+    .out{width:auto;padding:5px 8px;font-size:.8rem;background:transparent;border:1px solid var(--p);color:var(--p)}
+
+    .out-gy{border-color:#94a3b8;color:#475569}.out-g{border-color:var(--ok);color:var(--ok)}.out-r{border-color:var(--err);color:var(--err)}
+
+    ul{list-style:none;padding:0;margin:0}
+
+    li{padding:10px 0;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+    li:last-child{border:0}
+
+    .badge{background:#fee2e2;color:var(--err);padding:3px 7px;border-radius:10px;font-size:.72rem;font-weight:700}
+
+    .ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+
+    .col{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+
+    .acts{display:flex;gap:6px;margin-top:5px}
+
+    nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:6px 0;z-index:20}
+
+    nav button{background:none;color:var(--m);font-size:.78rem;padding:4px}
+
+    nav button.on{color:var(--p);font-weight:800}
+
+    .tab{display:none}.tab.on{display:block}
+
+  </style>
+
+</head>
+
+<body>
+
+<header><h1>Controle de Vendas & Fiado</h1></header>
+
+<main>
+
+  <section id="t-res" class="tab on">
+
+    <div class="grid">
+
+      <div class="card"><small>Vendido</small><strong id="r-ven">R$ 0,00</strong></div>
+
+      <div class="card"><small>Recebido</small><strong id="r-rec" class="ok">R$ 0,00</strong></div>
+
+      <div class="card"><small>A Receber</small><strong id="r-fal" class="err">R$ 0,00</strong></div>
+
+    </div>
+
+    <div class="box"><h2>Pendentes</h2><ul id="l-dev"></ul></div>
+
+  </section>
+
+
+
+  <section id="t-ven" class="tab">
+
+    <div class="box">
+
+      <h2>Nova Venda</h2>
+
+      <label>Cliente</label><select id="v-cli"></select>
+
+      <label>Produto / Descrição</label><input id="v-prod" placeholder="Ex: 2x Refrigerante">
+
+      <div class="row">
+
+        <div><label>Valor Total (R$)</label><input type="number" id="v-val" step="0.01"></div>
+
+        <div><label>Sinal / Entrada (R$)</label><input type="number" id="v-ent" step="0.01" value="0"></div>
+
+      </div>
+
+      <div class="row">
+
+        <div><label>Data do Sinal</label><input type="date" id="v-ds"></div>
+
+        <div><label>Data Restante</label><input type="date" id="v-dr"></div>
+
+      </div>
+
+      <button type="button" onclick="addVenda()">Salvar Venda</button>
+
+    </div>
+
+  </section>
+
+
+
+  <section id="t-rec" class="tab">
+
+    <div class="box">
+
+      <h2>Receber Pagamento</h2>
+
+      <label>Cliente</label><select id="p-cli"></select>
+
+      <div class="row">
+
+        <div><label>Valor Pago (R$)</label><input type="number" id="p-val" step="0.01"></div>
+
+        <div><label>Data</label><input type="date" id="p-dt"></div>
+
+      </div>
+
+      <label>Forma</label><select id="p-fm"><option>Dinheiro</option><option>Pix</option><option>Cartão</option></select>
+
+      <button type="button" class="g" onclick="addPgto()">Confirmar Recebimento</button>
+
+    </div>
+
+  </section>
+
+
+
+  <section id="t-cli" class="tab">
+
+    <div class="box">
+
+      <h2 id="c-tit">Novo Cliente</h2>
+
+      <input type="hidden" id="c-eid">
+
+      <div class="row">
+
+        <div><label>Nome</label><input id="c-nom" placeholder="Nome"></div>
+
+        <div><label>Telefone</label><input id="c-tel" placeholder="(27) 99999-9999"></div>
+
+      </div>
+
+      <label>Descrição / Observação</label><textarea id="c-dsc" placeholder="Ex: Paga dia 10..."></textarea>
+
+      <div class="row">
+
+        <div><button type="button" id="c-btn" onclick="saveCli()">Adicionar Cliente</button></div>
+
+        <div id="c-can" style="display:none;max-width:110px"><button type="button" class="gy" onclick="cancelCli()">Cancelar</button></div>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <h2>Clientes</h2>
+
+      <input type="search" id="busca" placeholder="Buscar cliente..." oninput="render()">
+
+      <ul id="l-cli"></ul>
+
+    </div>
+
+
+
+    <div id="b-his" class="box" style="display:none;border-color:var(--p)">
+
+      <h2 id="h-tit">Histórico</h2>
+
+      <p id="h-dsc" style="margin:0 0 8px;color:var(--m);font-size:.85rem"></p>
+
+      <div id="b-emov" style="display:none;background:#f8fafc;border:1px solid var(--b);padding:10px;border-radius:8px;margin-bottom:10px">
+
+        <input type="hidden" id="em-id"><input type="hidden" id="em-tp">
+
+        <label>Descrição</label><input id="em-dsc">
+
+        <div class="row">
+
+          <div><label>Valor (R$)</label><input type="number" id="em-val" step="0.01"></div>
+
+          <div><label id="em-l1">Data</label><input type="date" id="em-d1"></div>
+
+        </div>
+
+        <div id="em-w2" style="display:none"><label>Data Restante</label><input type="date" id="em-d2"></div>
+
+        <div class="row">
+
+          <div><button type="button" class="g" onclick="saveMov()">Salvar</button></div>
+
+          <div><button type="button" class="gy" onclick="cancelMov()">Cancelar</button></div>
+
+        </div>
+
+      </div>
+
+      <ul id="l-his"></ul>
+
+    </div>
+
+
+
+    <div class="box">
+
+      <h2>Backup</h2>
+
+      <div class="row">
+
+        <div><button type="button" class="out" style="width:100%" onclick="expBkp()">Baixar Backup</button></div>
+
+        <div>
+
+          <button type="button" class="out out-gy" style="width:100%" onclick="document.getElementById('f-bkp').click()">Restaurar</button>
+
+          <input type="file" id="f-bkp" accept=".json" style="display:none" onchange="impBkp(event)">
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+
+<nav>
+
+  <button type="button" class="on" onclick="tab('res',this)">Resumo</button>
+
+  <button type="button" onclick="tab('ven',this)">Vender</button>
+
+  <button type="button" onclick="tab('rec',this)">Receber</button>
+
+  <button type="button" onclick="tab('cli',this)">Clientes</button>
+
+</nav>
+
+
+
+<script>
+
+let db = JSON.parse(localStorage.getItem('vendas_pwa')) || {clientes:[{id:1,nome:'Cliente Exemplo',tel:'',dsc:''}],movs:[]};
+
+let hisId = null;
+
+const iso = () => { const d=new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+
+const br = d => d && d.includes('-') ? d.split('-').reverse().join('/') : (d||'');
+
+const toIso = d => d && d.includes('/') ? d.split('/').reverse().join('-') : (d||'');
+
+const moeda = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+const esc = s => String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+
+
+function setDates(){
+
+  const vds=document.getElementById('v-ds'), pdt=document.getElementById('p-dt');
+
+  if(vds) vds.value=iso();
+
+  if(pdt) pdt.value=iso();
+
+}
+
+function save(){ localStorage.setItem('vendas_pwa',JSON.stringify(db)); render(); if(hisId) openHis(hisId,false); }
+
+function tab(id,el){
+
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+
+  document.getElementById('t-'+id).classList.add('on');
+
+  if(el) el.classList.add('on');
+
+  setDates();
+
+  render();
+
+}
+
+
+
+function editCli(id){
+
+  const c=db.clientes.find(x=>x.id===id); if(!c) return;
+
+  document.getElementById('c-eid').value=c.id; document.getElementById('c-nom').value=c.nome;
+
+  document.getElementById('c-tel').value=c.tel||''; document.getElementById('c-dsc').value=c.dsc||'';
+
+  document.getElementById('c-tit').innerText='Editando: '+c.nome;
+
+  document.getElementById('c-btn').innerText='Salvar Alterações'; document.getElementById('c-btn').className='g';
+
+  document.getElementById('c-can').style.display='block';
+
+}
+
+function cancelCli(){
+
+  ['c-eid','c-nom','c-tel','c-dsc'].forEach(i=>document.getElementById(i).value='');
+
+  document.getElementById('c-tit').innerText='Novo Cliente';
+
+  document.getElementById('c-btn').innerText='Adicionar Cliente'; document.getElementById('c-btn').className='';
+
+  document.getElementById('c-can').style.display='none';
+
+}
+
+function saveCli(){
+
+  const eid=Number(document.getElementById('c-eid').value), nome=document.getElementById('c-nom').value.trim();
+
+  const tel=document.getElementById('c-tel').value.trim(), dsc=document.getElementById('c-dsc').value.trim();
+
+  if(!nome) return alert('Informe o nome.');
+
+  if(eid){ const i=db.clientes.findIndex(x=>x.id===eid); if(i>-1) db.clientes[i]={...db.clientes[i],nome,tel,dsc}; cancelCli(); }
+
+  else { db.clientes.push({id:Date.now(),nome,tel,dsc}); ['c-nom','c-tel','c-dsc'].forEach(k=>document.getElementById(k).value=''); }
+
+  save();
+
+  alert('Cliente salvo!');
+
+}
+
+
+
+function addVenda(){
+
+  const cid=Number(document.getElementById('v-cli').value), prod=document.getElementById('v-prod').value.trim();
+
+  const val=parseFloat(document.getElementById('v-val').value)||0, ent=parseFloat(document.getElementById('v-ent').value)||0;
+
+  const ds=document.getElementById('v-ds').value||iso(), dr=document.getElementById('v-dr').value||'';
+
+  if(!cid||!prod||val<=0) return alert('Preencha cliente, produto e valor.');
+
+  db.movs.push({id:Date.now(),cid,tipo:'v',dsc:prod,val,dt:br(ds),ds,dr});
+
+  if(ent>0) db.movs.push({id:Date.now()+1,cid,tipo:'p',dsc:'Sinal ('+prod+')',val:ent,dt:br(ds),ds});
+
+  document.getElementById('v-prod').value=''; document.getElementById('v-val').value=''; document.getElementById('v-ent').value='0'; document.getElementById('v-dr').value='';
+
+  setDates(); save(); alert('Venda salva!');
+
+}
+
+
+
+function addPgto(){
+
+  const cid=Number(document.getElementById('p-cli').value), val=parseFloat(document.getElementById('p-val').value)||0;
+
+  const dt=document.getElementById('p-dt').value||iso(), fm=document.getElementById('p-fm').value;
+
+  if(!cid||val<=0) return alert('Informe cliente e valor.');
+
+  db.movs.push({id:Date.now(),cid,tipo:'p',dsc:'Pagamento ('+fm+')',val,dt:br(dt),ds:dt});
+
+  document.getElementById('p-val').value=''; setDates(); save(); alert('Pagamento salvo!');
+
+}
+
+
+
+function editMov(id){
+
+  const m=db.movs.find(x=>x.id===id); if(!m) return;
+
+  document.getElementById('em-id').value=m.id; document.getElementById('em-tp').value=m.tipo;
+
+  document.getElementById('em-dsc').value=m.dsc; document.getElementById('em-val').value=m.val;
+
+  document.getElementById('em-l1').innerText=m.tipo==='v'?'Data do Sinal':'Data';
+
+  document.getElementById('em-d1').value=m.ds||toIso(m.dt);
+
+  document.getElementById('em-w2').style.display=m.tipo==='v'?'block':'none';
+
+  document.getElementById('em-d2').value=m.dr||'';
+
+  document.getElementById('b-emov').style.display='block';
+
+}
+
+function cancelMov(){ document.getElementById('em-id').value=''; document.getElementById('b-emov').style.display='none'; }
+
+function saveMov(){
+
+  const id=Number(document.getElementById('em-id').value), tp=document.getElementById('em-tp').value;
+
+  const dsc=document.getElementById('em-dsc').value.trim(), val=parseFloat(document.getElementById('em-val').value)||0;
+
+  const d1=document.getElementById('em-d1').value||iso(), d2=document.getElementById('em-d2').value||'';
+
+  if(!dsc||val<=0) return alert('Preencha descrição e valor.');
+
+  const i=db.movs.findIndex(x=>x.id===id);
+
+  if(i>-1) db.movs[i]={...db.movs[i],dsc,val,dt:br(d1),ds:d1,dr:tp==='v'?d2:''};
+
+  cancelMov(); save();
+
+}
+
+function delMov(id){ if(confirm('Excluir lançamento?')){ db.movs=db.movs.filter(x=>x.id!==id); cancelMov(); save(); } }
+
+
+
+function saldo(cid){
+
+  let v=0,p=0,venc='';
+
+  db.movs.filter(m=>m.cid===cid).forEach(m=>{
+
+    if(m.tipo==='v'){ v+=m.val; if(m.dr && (!venc || m.dr<venc)) venc=m.dr; }
+
+    else p+=m.val;
+
+  });
+
+  return {v,p,fal:v-p,venc};
+
+}
+
+
+
+function zap(cid){
+
+  const c=db.clientes.find(x=>x.id===cid), num=(c?.tel||'').replace(/\D/g,'');
+
+  if(!num) return alert('Cliente sem telefone.');
+
+  const {fal,venc}=saldo(cid);
+
+  let txt=`Olá ${c.nome}, saldo pendente: ${moea(Math.max(0,fal))}.`;
+
+  if(venc) txt+=` Restante previsto para ${br(venc)}.`;
+
+  window.open(`https://wa.me/${num.startsWith('55')?num:'55'+num}?text=${encodeURIComponent(txt)}`,'_blank');
+
+}
+
+
+
+function openHis(cid,scr=true){
+
+  const c=db.clientes.find(x=>x.id===cid); if(!c) return; hisId=cid;
+
+  document.getElementById('h-tit').innerText='Histórico: '+c.nome;
+
+  document.getElementById('h-dsc').innerText=c.dsc||'';
+
+  const ul=document.getElementById('l-his'); ul.innerHTML='';
+
+  db.movs.filter(m=>m.cid===cid).slice().reverse().forEach(m=>{
+
+    const isV=m.tipo==='v';
+
+    const info=isV?`Sinal: ${m.dt}${m.dr?' | Restante: <b>'+br(m.dr)+'</b>':''}`:`Pago: ${m.dt}`;
+
+    ul.innerHTML+=`<li><div><b>${esc(m.dsc)}</b><br><small style="color:var(--m)">${info}</small>
+
+      <div class="acts"><button type="button" class="out out-gy" onclick="editMov(${m.id})">Editar</button>
+
+      <button type="button" class="out out-r" onclick="delMov(${m.id})">Excluir</button></div></div>
+
+      <b class="${isV?'err':'ok'}">${isV?'+':'-'} ${moea(m.val)}</b></li>`;
+
+  });
+
+  if(!ul.innerHTML) ul.innerHTML='<li>Sem registros.</li>';
+
+  document.getElementById('b-his').style.display='block';
+
+  if(scr) document.getElementById('b-his').scrollIntoView({behavior:'smooth'});
+
+}
+
+
+
+function expBkp(){
+
+  const a=document.createElement('a');
+
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+
+  a.download='backup-vendas-'+iso()+'.json'; a.click();
+
+}
+
+function impBkp(e){
+
+  const f=e.target.files[0]; if(!f) return;
+
+  const r=new FileReader();
+
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d.clientes)&&Array.isArray(d.movs)&&confirm('Substituir dados atuais?')){ db=d; hisId=null; document.getElementById('b-his').style.display='none'; save(); } }catch{ alert('Arquivo inválido.'); } e.target.value=''; };
+
+  r.readAsText(f);
+
+}
+
+
+
+function render(){
+
+  ['v-cli','p-cli'].forEach(id=>{ const s=document.getElementById(id), cur=s.value; s.innerHTML=db.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join(''); if(cur) s.value=cur; });
+
+  let tv=0,tp=0; db.movs.forEach(m=>m.tipo==='v'?tv+=m.val:tp+=m.val);
+
+  document.getElementById('r-ven').innerText=moea(tv); document.getElementById('r-rec').innerText=moea(tp); document.getElementById('r-fal').innerText=moea(Math.max(0,tv-tp));
+
+
+
+  const dev=document.getElementById('l-dev'), cli=document.getElementById('l-cli'), q=(document.getElementById('busca')?.value||'').trim().toLowerCase(), hj=iso();
+
+  dev.innerHTML=''; cli.innerHTML='';
+
+  db.clientes.forEach(c=>{
+
+    const {v,p,fal,venc}=saldo(c.id);
+
+    if(fal>0.01){
+
+      const vInfo=venc?`<br><small class="${venc<hj?'err':'warn'}">${venc<hj?'Venceu':'Restante'}: <b>${br(venc)}</b></small>`:'';
+
+      const zBtn=(c.tel||'').replace(/\D/g,'')?`<button type="button" class="out out-g" onclick="zap(${c.id})">WhatsApp</button>`:'';
+
+      dev.innerHTML+=`<li><div><b>${esc(c.nome)}</b><br><small style="color:var(--m)">Total: ${moea(v)} | Pago: ${moea(p)}</small>${vInfo}</div><div class="col"><span class="badge">Falta ${moea(fal)}</span>${zBtn}</div></li>`;
+
+    }
+
+    if(!q||[c.nome,c.tel,c.dsc].some(x=>String(x||'').toLowerCase().includes(q))){
+
+      cli.innerHTML+=`<li><div><b>${esc(c.nome)}</b> <small style="color:var(--m)">${esc(c.tel||'')}</small>${c.dsc?'<br><small style="color:var(--m)">'+esc(c.dsc)+'</small>':''}<br><small>Saldo: <b class="${fal>0?'err':'ok'}">${moea(fal)}</b></small></div><div class="col"><button type="button" class="out" onclick="openHis(${c.id})">Histórico</button><button type="button" class="out out-gy" onclick="editCli(${c.id})">Editar</button></div></li>`;
+
+    }
+
+  });
+
+  if(!dev.innerHTML) dev.innerHTML='<li>Nenhum pendente.</li>';
+
+  if(!cli.innerHTML) cli.innerHTML='<li>Nenhum cliente encontrado.</li>';
+
+}
+
+
+
+setDates(); render();
+
+</script>
+
+</body>
+
+</html>
+
+
+
